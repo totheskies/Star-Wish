@@ -3,107 +3,638 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>15秒点目标</title>
+  <meta name="theme-color" content="#172b28">
+  <link rel="icon" href="data:,">
+  <title>军棋 · 山河棋局</title>
   <style>
+    :root {
+      color-scheme: light;
+      --ink: #20342f;
+      --muted: #74837b;
+      --green: #21463d;
+      --green-dark: #18372f;
+      --gold: #d7b76b;
+      --paper: #f5f2e9;
+      --line: #c8c3ad;
+      --red: #a53d36;
+    }
+
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 24px;
-      font-family: system-ui, sans-serif;
-      text-align: center;
-      background: #f5f7fb;
-      color: #172033;
+      min-height: 100vh;
+      padding: 28px 20px 36px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 0%, #fffdf6 0, transparent 56%),
+        var(--paper);
+      font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
     }
-    main { max-width: 520px; margin: auto; }
-    #stats { font-size: 20px; margin: 16px; }
-    #start {
-      padding: 12px 24px;
-      border: 0;
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    .page { width: min(1120px, 100%); margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 0 0 20px;
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      color: #94743a;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .22em;
+    }
+    h1 { margin: 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: .08em; }
+    .subtitle { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+    .control-label { color: var(--muted); font-size: 12px; }
+    select, .quiet-button, .primary-button {
+      min-height: 39px;
+      border: 1px solid #d5d0bf;
+      border-radius: 9px;
+      background: #fffdf7;
+      color: var(--ink);
+      padding: 0 13px;
+    }
+    select { min-width: 104px; }
+    .primary-button {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 4px 10px #21463d24;
+    }
+    .primary-button:hover { background: var(--green-dark); }
+    .quiet-button:hover, select:hover { border-color: #9c9275; }
+    .quiet-button[aria-pressed="true"] { border-color: #b3883e; background: #f5ebd3; }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      align-items: start;
+      gap: 22px;
+    }
+    .game-panel, .side-panel {
+      border: 1px solid #e4dfd1;
+      border-radius: 16px;
+      background: #fffdf8;
+      box-shadow: 0 12px 32px #26392b0d;
+    }
+    .game-panel { padding: 15px; }
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 39px;
+      margin: 0 3px 12px;
+      font-size: 13px;
+    }
+    .turn { display: flex; align-items: center; gap: 9px; font-weight: 700; }
+    .turn-dot { width: 9px; height: 9px; border-radius: 50%; background: #b28a3c; }
+    .turn.ai .turn-dot { background: #687b72; }
+    #status { color: var(--muted); text-align: right; }
+    .board-frame {
+      padding: 9px;
+      border: 1px solid #d1c5a5;
       border-radius: 12px;
-      background: #315efb;
-      color: white;
-      font-size: 18px;
+      background: linear-gradient(135deg, #f8f1dc, #eee4c9);
     }
-    #arena {
-      position: relative;
-      height: 420px;
-      margin-top: 20px;
+    #board {
+      display: grid;
+      width: min(100%, 280px);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(12, minmax(35px, 1fr));
+      aspect-ratio: 5 / 12;
       overflow: hidden;
-      border: 2px solid #d5dbea;
-      border-radius: 18px;
-      background: white;
+      border: 2px solid #9c8b65;
+      background: #efe7d2;
       touch-action: manipulation;
+      margin: 0 auto;
     }
-    #target {
+    .cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(90deg, transparent calc(50% - .5px), #c8c3ad calc(50% - .5px), #c8c3ad calc(50% + .5px), transparent calc(50% + .5px)),
+        linear-gradient(0deg, transparent calc(50% - .5px), #c8c3ad calc(50% - .5px), #c8c3ad calc(50% + .5px), transparent calc(50% + .5px)),
+        #f4eedc;
+    }
+    .cell:nth-child(5n) { border-right: 0; }
+    .cell.camp::before {
       position: absolute;
-      width: 68px;
-      height: 68px;
-      border: 0;
+      width: 62%;
+      height: 62%;
+      border: 1px solid #bba97e;
       border-radius: 50%;
-      background: #ff5b67;
-      color: white;
-      font-size: 24px;
+      content: "";
+      pointer-events: none;
     }
-    #target:disabled { display: none; }
+    .cell.rail { background-color: #eee5cd; }
+    .cell.camp { background-color: #e9dfc3; }
+    .cell.selected { background-color: #f4d98d; }
+    .cell.legal::after {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border: 2px solid #517b50;
+      border-radius: 50%;
+      background: #e8f4dc;
+      content: "";
+      z-index: 1;
+    }
+    .cell.capture::after {
+      width: 70%;
+      height: 70%;
+      border-color: #a94d40;
+      border-radius: 7px;
+      background: #d98b6f44;
+    }
+    .piece {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      width: min(76%, 54px);
+      aspect-ratio: 1;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+      background: #fffaf0;
+      box-shadow: 0 2px 3px #332c1b33, inset 0 0 0 2px #ffffffa8;
+      font-size: clamp(11px, 1.65vw, 16px);
+      font-weight: 900;
+      user-select: none;
+    }
+    .piece.player { color: #a33e36; }
+    .piece.enemy { color: #344b55; }
+    .piece.hidden { border-color: #465e53; background: #415b50; color: #fff8df; font-size: 13px; }
+    .piece.flag { border-radius: 11px; }
+    .piece.mine { background: #d8ded1; }
+    .piece.bomb { background: #ede3dc; }
+    .axis-label {
+      position: absolute;
+      left: 3px;
+      top: 2px;
+      z-index: 0;
+      color: #b0a78e;
+      font-size: 8px;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .board-caption {
+      display: flex;
+      justify-content: space-between;
+      margin: 10px 4px 1px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .side-panel { padding: 18px; }
+    .side-panel h2 { margin: 0 0 14px; font-size: 16px; }
+    .legend { display: grid; gap: 10px; }
+    .legend-row { display: flex; align-items: center; gap: 9px; color: #4a5a52; font-size: 12px; }
+    .mini-piece {
+      display: inline-flex;
+      width: 25px;
+      height: 25px;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      border: 1.5px solid #a33e36;
+      border-radius: 50%;
+      background: #fffaf0;
+      color: #a33e36;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .divider { height: 1px; margin: 17px 0; background: #e9e4d7; }
+    .rules { margin: 0; padding-left: 17px; color: #68766d; font-size: 12px; line-height: 1.8; }
+    .captured-title { margin: 0 0 8px; color: var(--muted); font-size: 11px; }
+    #captured { min-height: 42px; color: #66746d; font-size: 12px; line-height: 1.8; }
+    .game-over {
+      display: none;
+      margin-top: 12px;
+      padding: 11px;
+      border: 1px solid #e5d19c;
+      border-radius: 9px;
+      background: #fbf3dc;
+      color: #705723;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .game-over.visible { display: block; }
+    @media (max-width: 760px) {
+      body { padding: 18px 12px 26px; }
+      header { align-items: flex-start; flex-direction: column; gap: 15px; }
+      .controls { justify-content: flex-start; }
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+      .side-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+      .side-panel h2 { grid-column: 1 / -1; }
+      .side-panel .divider { display: none; }
+      .side-panel .rules { padding-left: 15px; }
+      .game-panel { padding: 9px; }
+      #board { grid-template-rows: repeat(12, minmax(28px, 1fr)); }
+      .board-frame { padding: 6px; }
+      .statusbar { font-size: 11px; }
+      .board-caption { font-size: 10px; }
+      .piece { font-size: clamp(10px, 3vw, 15px); }
+    }
+    @media (max-width: 420px) {
+      .side-panel { grid-template-columns: 1fr; }
+      .controls { gap: 7px; }
+      .control-label { display: none; }
+      select, .quiet-button, .primary-button { padding: 0 10px; font-size: 12px; }
+      #board { grid-template-rows: repeat(12, minmax(25px, 1fr)); }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>15 秒点目标</h1>
-    <p>时间内尽量多点几次红色圆点！</p>
-    <div id="stats">得分：<span id="score">0</span>　时间：<span id="time">15</span> 秒</div>
-    <button id="start">开始游戏</button>
-    <div id="arena"><button id="target" disabled>点我</button></div>
-    <p id="message"></p>
+  <main class="page">
+    <header>
+      <div>
+        <p class="eyebrow">STRATEGY · CLASSIC BOARD GAME</p>
+        <h1>山河棋局</h1>
+        <p class="subtitle">军棋对弈 · 你执红棋，挑战电脑</p>
+      </div>
+      <div class="controls">
+        <label class="control-label" for="difficulty">电脑难度</label>
+        <select id="difficulty" aria-label="电脑难度">
+          <option value="easy">初级</option>
+          <option value="normal" selected>中级</option>
+          <option value="hard">高级</option>
+        </select>
+        <button id="god-view" class="quiet-button" type="button" aria-pressed="false">上帝视角：关</button>
+        <button id="new-game" class="primary-button" type="button">新开棋局</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="game-panel" aria-label="军棋棋盘">
+        <div class="statusbar">
+          <div id="turn" class="turn"><span class="turn-dot"></span><span id="turn-label">你的回合</span></div>
+          <div id="status" aria-live="polite">选择棋子开始行棋</div>
+        </div>
+        <div class="board-frame">
+          <div id="board" role="grid" aria-label="5列12行军棋棋盘"></div>
+        </div>
+        <div class="board-caption"><span>电脑阵地</span><span>点击棋子，再点击高亮位置行棋</span><span>你的阵地</span></div>
+        <div id="game-over" class="game-over" role="status"></div>
+      </section>
+
+      <aside class="side-panel">
+        <h2>棋子与规则</h2>
+        <div class="legend">
+          <div class="legend-row"><span class="mini-piece">司</span>司令 · 军阶最高</div>
+          <div class="legend-row"><span class="mini-piece">军</span>军长</div>
+          <div class="legend-row"><span class="mini-piece">师</span>师长 · 旅长 · 团长</div>
+          <div class="legend-row"><span class="mini-piece">营</span>营长 · 连长 · 排长</div>
+          <div class="legend-row"><span class="mini-piece">工</span>工兵 · 可挖地雷</div>
+          <div class="legend-row"><span class="mini-piece">炸</span>炸弹 · 同归于尽</div>
+          <div class="legend-row"><span class="mini-piece">雷</span>地雷 · 不可移动</div>
+          <div class="legend-row"><span class="mini-piece">旗</span>军旗 · 被夺即败</div>
+        </div>
+        <div class="divider"></div>
+        <h2>行棋提示</h2>
+        <ul class="rules">
+          <li>除地雷、军旗外，每回合可走一格。</li>
+          <li>司令至排长依军阶大小吃子；工兵可挖雷。</li>
+          <li>炸弹与任何棋子相遇都会同归于尽。</li>
+          <li>击败军旗，或让对手无棋可走即可获胜。</li>
+          <li>开启上帝视角可查看电脑棋子。</li>
+        </ul>
+        <div class="divider"></div>
+        <div>
+          <p class="captured-title">对局记录</p>
+          <div id="captured">尚未发生交锋</div>
+        </div>
+      </aside>
+    </div>
   </main>
 
   <script>
-    const arena = document.querySelector("#arena");
-    const target = document.querySelector("#target");
-    const start = document.querySelector("#start");
-    const scoreText = document.querySelector("#score");
-    const timeText = document.querySelector("#time");
-    const message = document.querySelector("#message");
+    const ROWS = 12;
+    const COLS = 5;
+    const pieces = [
+      { type: "commander", label: "司", name: "司令", rank: 9, count: 1 },
+      { type: "general", label: "军", name: "军长", rank: 8, count: 1 },
+      { type: "division", label: "师", name: "师长", rank: 7, count: 2 },
+      { type: "brigade", label: "旅", name: "旅长", rank: 6, count: 2 },
+      { type: "regiment", label: "团", name: "团长", rank: 5, count: 2 },
+      { type: "battalion", label: "营", name: "营长", rank: 4, count: 2 },
+      { type: "company", label: "连", name: "连长", rank: 3, count: 3 },
+      { type: "platoon", label: "排", name: "排长", rank: 2, count: 3 },
+      { type: "engineer", label: "工", name: "工兵", rank: 1, count: 3 },
+      { type: "bomb", label: "炸", name: "炸弹", rank: 0, count: 2 },
+      { type: "mine", label: "雷", name: "地雷", rank: -1, count: 3 },
+      { type: "flag", label: "旗", name: "军旗", rank: -2, count: 1 }
+    ];
+    const pieceInfo = Object.fromEntries(pieces.map(piece => [piece.type, piece]));
+    const boardEl = document.querySelector("#board");
+    const statusEl = document.querySelector("#status");
+    const turnEl = document.querySelector("#turn");
+    const turnLabel = document.querySelector("#turn-label");
+    const capturedEl = document.querySelector("#captured");
+    const gameOverEl = document.querySelector("#game-over");
+    const difficultyEl = document.querySelector("#difficulty");
+    const godButton = document.querySelector("#god-view");
+    let board = [];
+    let currentTurn = "player";
+    let selected = null;
+    let validMoves = [];
+    let godView = false;
+    let gameOver = false;
+    let aiTimer = null;
+    let records = [];
 
-    let score = 0;
-    let seconds = 15;
-    let timer;
-
-    function moveTarget() {
-      const maxX = arena.clientWidth - target.offsetWidth;
-      const maxY = arena.clientHeight - target.offsetHeight;
-      target.style.left = Math.random() * maxX + "px";
-      target.style.top = Math.random() * maxY + "px";
+    function makePiece(type, side) {
+      return { type, side, ...pieceInfo[type] };
     }
 
-    start.addEventListener("click", () => {
-      clearInterval(timer);
-      score = 0;
-      seconds = 15;
-      scoreText.textContent = score;
-      timeText.textContent = seconds;
-      message.textContent = "";
-      target.disabled = false;
-      start.disabled = true;
-      moveTarget();
+    function shuffled(items) {
+      const result = [...items];
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
 
-      timer = setInterval(() => {
-        seconds--;
-        timeText.textContent = seconds;
+    function setupSide(side, rows) {
+      const backRow = side === "ai" ? 0 : 11;
+      const allowed = [];
+      rows.forEach(row => {
+        for (let col = 0; col < COLS; col++) allowed.push([row, col]);
+      });
+      const placements = [];
+      const flagCell = [backRow, 2];
+      placements.push([flagCell, "flag"]);
+      const mineCells = shuffled(allowed.filter(([row, col]) =>
+        Math.abs(row - backRow) <= 1 && !(row === backRow && col === 2)
+      )).slice(0, 3);
+      mineCells.forEach(cell => placements.push([cell, "mine"]));
 
-        if (seconds <= 0) {
-          clearInterval(timer);
-          target.disabled = true;
-          start.disabled = false;
-          message.textContent = `时间到！你的得分是 ${score}。`;
+      const used = new Set([flagCell, ...mineCells].map(([row, col]) => `${row}:${col}`));
+      const remainingTypes = [];
+      pieces.forEach(piece => {
+        if (piece.type === "flag" || piece.type === "mine") return;
+        for (let i = 0; i < piece.count; i++) remainingTypes.push(piece.type);
+      });
+      const remainingCells = shuffled(allowed.filter(([row, col]) => !used.has(`${row}:${col}`)));
+      shuffled(remainingTypes).forEach((type, index) => {
+        placements.push([remainingCells[index], type]);
+      });
+      placements.forEach(([[row, col], type]) => {
+        board[row][col] = makePiece(type, side);
+      });
+    }
+
+    function startGame() {
+      clearTimeout(aiTimer);
+      board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+      setupSide("ai", [0, 1, 2, 3, 4]);
+      setupSide("player", [7, 8, 9, 10, 11]);
+      currentTurn = "player";
+      selected = null;
+      validMoves = [];
+      gameOver = false;
+      records = [];
+      capturedEl.textContent = "尚未发生交锋";
+      gameOverEl.classList.remove("visible");
+      statusEl.textContent = "选择棋子开始行棋";
+      render();
+    }
+
+    function inBounds(row, col) {
+      return row >= 0 && row < ROWS && col >= 0 && col < COLS;
+    }
+
+    function getMoves(row, col, piece) {
+      if (piece.type === "mine" || piece.type === "flag") return [];
+      const moves = [];
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+        const nextRow = row + dr;
+        const nextCol = col + dc;
+        if (!inBounds(nextRow, nextCol)) return;
+        const target = board[nextRow][nextCol];
+        if (!target || target.side !== piece.side) moves.push({ row: nextRow, col: nextCol });
+      });
+      return moves;
+    }
+
+    function render() {
+      boardEl.replaceChildren();
+      for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "cell rail";
+          cell.setAttribute("role", "gridcell");
+          cell.setAttribute("aria-label", `${row + 1}行${col + 1}列`);
+          if ([[2, 2], [4, 1], [4, 3], [7, 1], [7, 3], [9, 2]].some(([r, c]) => r === row && c === col)) {
+            cell.classList.add("camp");
+          }
+          if (selected && selected.row === row && selected.col === col) cell.classList.add("selected");
+          const move = validMoves.find(item => item.row === row && item.col === col);
+          if (move) cell.classList.add(board[row][col] ? "capture" : "legal");
+
+          const piece = board[row][col];
+          if (piece) {
+            const token = document.createElement("span");
+            token.className = `piece ${piece.side === "player" ? "player" : "enemy"} ${piece.type}`;
+            const concealed = piece.side === "ai" && !godView;
+            if (concealed) {
+              token.classList.add("hidden");
+              token.textContent = "军";
+              token.setAttribute("aria-label", "电脑棋子");
+            } else {
+              token.textContent = piece.label;
+              token.setAttribute("aria-label", `${piece.side === "player" ? "我方" : "电脑"}${piece.name}`);
+            }
+            cell.append(token);
+          }
+          cell.addEventListener("click", () => handleCell(row, col));
+          boardEl.append(cell);
         }
-      }, 1000);
-    });
+      }
+      const isPlayerTurn = currentTurn === "player";
+      turnEl.classList.toggle("ai", !isPlayerTurn);
+      turnLabel.textContent = gameOver ? "对局结束" : isPlayerTurn ? "你的回合" : "电脑思考中";
+      godButton.setAttribute("aria-pressed", String(godView));
+      godButton.textContent = `上帝视角：${godView ? "开" : "关"}`;
+    }
 
-    target.addEventListener("click", () => {
-      score++;
-      scoreText.textContent = score;
-      moveTarget();
+    function handleCell(row, col) {
+      if (gameOver || currentTurn !== "player") return;
+      const piece = board[row][col];
+      if (selected && validMoves.some(move => move.row === row && move.col === col)) {
+        playMove(selected.row, selected.col, row, col);
+        return;
+      }
+      if (piece && piece.side === "player") {
+        selected = { row, col };
+        validMoves = getMoves(row, col, piece);
+        statusEl.textContent = validMoves.length ? `已选中${piece.name}，选择绿色位置行棋` : `${piece.name}不能移动`;
+      } else {
+        selected = null;
+        validMoves = [];
+        statusEl.textContent = "选择一个可移动的我方棋子";
+      }
+      render();
+    }
+
+    function playMove(fromRow, fromCol, toRow, toCol) {
+      const attacker = board[fromRow][fromCol];
+      const defender = board[toRow][toCol];
+      let result = "move";
+      if (defender) result = resolveCombat(attacker, defender);
+
+      if (!defender || result === "attacker") {
+        board[toRow][toCol] = attacker;
+        board[fromRow][fromCol] = null;
+      } else if (result === "both") {
+        board[toRow][toCol] = null;
+        board[fromRow][fromCol] = null;
+      } else if (result === "defender") {
+        board[fromRow][fromCol] = null;
+      }
+
+      if (defender) {
+        const outcome = result === "attacker" ? `${attacker.name} 吃掉 ${defender.name}` :
+          result === "defender" ? `${defender.name} 挡住了 ${attacker.name}` : `${attacker.name} 与 ${defender.name} 同归于尽`;
+        records.unshift(outcome);
+        records = records.slice(0, 4);
+        capturedEl.textContent = records.join("　·　");
+        statusEl.textContent = outcome;
+      } else {
+        statusEl.textContent = `${attacker.name} 前进`;
+      }
+
+      if (defender?.type === "flag") {
+        finishGame(attacker.side, `${attacker.side === "player" ? "你" : "电脑"}夺得军旗，${attacker.side === "player" ? "胜利" : "失败"}！`);
+        return;
+      }
+      selected = null;
+      validMoves = [];
+      currentTurn = attacker.side === "player" ? "ai" : "player";
+      if (currentTurn === "ai" && !hasLegalMove("ai")) {
+        finishGame("player", "电脑已无棋可走，你获胜！");
+        return;
+      }
+      if (currentTurn === "player" && !hasLegalMove("player")) {
+        finishGame("ai", "你已无棋可走，电脑获胜。");
+        return;
+      }
+      render();
+      if (currentTurn === "ai") {
+        turnLabel.textContent = "电脑思考中";
+        aiTimer = setTimeout(makeAiMove, 550);
+      }
+    }
+
+    function resolveCombat(attacker, defender) {
+      if (attacker.type === "bomb" || defender.type === "bomb") return "both";
+      if (defender.type === "mine") return attacker.type === "engineer" ? "attacker" : "defender";
+      if (defender.type === "flag") return "attacker";
+      if (attacker.rank > defender.rank) return "attacker";
+      if (attacker.rank < defender.rank) return "defender";
+      return "both";
+    }
+
+    function hasLegalMove(side) {
+      for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+          const piece = board[row][col];
+          if (piece?.side === side && getMoves(row, col, piece).length) return true;
+        }
+      }
+      return false;
+    }
+
+    function allMoves(side) {
+      const moves = [];
+      for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+          const piece = board[row][col];
+          if (piece?.side !== side) continue;
+          getMoves(row, col, piece).forEach(destination => {
+            moves.push({ fromRow: row, fromCol: col, toRow: destination.row, toCol: destination.col, piece, target: board[destination.row][destination.col] });
+          });
+        }
+      }
+      return moves;
+    }
+
+    function moveValue(move, level) {
+      const target = move.target;
+      let value = Math.random() * (level === "hard" ? 0.3 : level === "normal" ? 2.8 : 7);
+      if (target) {
+        if (target.type === "flag") value += 1000;
+        else if (target.type === "bomb") value += Math.max(2, move.piece.rank * 0.75);
+        else if (target.type === "mine") value += move.piece.type === "engineer" ? 16 : -20;
+        else if (move.piece.type === "bomb") value += target.rank > 5 ? 13 : 5;
+        else if (move.piece.rank > target.rank) value += target.rank * 2.4 + 8;
+        else if (move.piece.rank < target.rank) value -= move.piece.rank * 2.2 + 5;
+        else value += 1;
+      }
+      const centerBonus = 2 - Math.abs(move.toCol - 2) * 0.4;
+      value += centerBonus + Math.random() * (level === "hard" ? 0.1 : level === "normal" ? 1 : 3);
+      return value;
+    }
+
+    function makeAiMove() {
+      if (gameOver || currentTurn !== "ai") return;
+      const options = allMoves("ai");
+      if (!options.length) {
+        finishGame("player", "电脑已无棋可走，你获胜！");
+        return;
+      }
+      const level = difficultyEl.value;
+      let chosen;
+      if (level === "easy") {
+        chosen = options[Math.floor(Math.random() * options.length)];
+      } else {
+        const ranked = options
+          .map(move => ({ move, score: moveValue(move, level) }))
+          .sort((a, b) => b.score - a.score);
+        const sample = level === "normal" ? ranked.slice(0, Math.min(4, ranked.length)) : ranked.slice(0, Math.min(2, ranked.length));
+        chosen = sample[Math.floor(Math.random() * sample.length)].move;
+      }
+      playMove(chosen.fromRow, chosen.fromCol, chosen.toRow, chosen.toCol);
+    }
+
+    function finishGame(winner, message) {
+      gameOver = true;
+      selected = null;
+      validMoves = [];
+      clearTimeout(aiTimer);
+      statusEl.textContent = message;
+      gameOverEl.textContent = message;
+      gameOverEl.classList.add("visible");
+      currentTurn = winner;
+      render();
+    }
+
+    document.querySelector("#new-game").addEventListener("click", startGame);
+    godButton.addEventListener("click", () => {
+      godView = !godView;
+      render();
     });
+    startGame();
   </script>
 </body>
 </html>
