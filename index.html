@@ -76,6 +76,7 @@
     .primary-button:hover { background: var(--green-dark); }
     .quiet-button:hover, select:hover { border-color: #9c9275; }
     .quiet-button[aria-pressed="true"] { border-color: #b3883e; background: #f5ebd3; }
+    .quiet-button { font-weight: 650; }
     .layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 260px;
@@ -103,20 +104,20 @@
     .turn.ai .turn-dot { background: #687b72; }
     #status { color: var(--muted); text-align: right; }
     .board-frame {
-      padding: 9px;
+      padding: 10px 12px;
       border: 1px solid #d1c5a5;
       border-radius: 12px;
       background: linear-gradient(135deg, #f8f1dc, #eee4c9);
     }
     #board {
       display: grid;
-      width: min(100%, 280px);
+      width: min(100%, 340px);
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      grid-template-rows: repeat(12, minmax(35px, 1fr));
-      aspect-ratio: 5 / 12;
+      grid-template-rows: repeat(13, minmax(35px, 1fr));
+      aspect-ratio: 5 / 13;
       overflow: hidden;
-      border: 2px solid #9c8b65;
-      background: #efe7d2;
+      border: 1px solid #a48f62;
+      background: #f0e7d0;
       touch-action: manipulation;
       margin: 0 auto;
     }
@@ -127,42 +128,74 @@
       justify-content: center;
       min-width: 0;
       min-height: 0;
-      border-right: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      appearance: none;
+      color: inherit;
       background:
-        linear-gradient(90deg, transparent calc(50% - .5px), #c8c3ad calc(50% - .5px), #c8c3ad calc(50% + .5px), transparent calc(50% + .5px)),
-        linear-gradient(0deg, transparent calc(50% - .5px), #c8c3ad calc(50% - .5px), #c8c3ad calc(50% + .5px), transparent calc(50% + .5px)),
-        #f4eedc;
+        linear-gradient(90deg, transparent calc(50% - .7px), #a99d7c calc(50% - .7px), #a99d7c calc(50% + .7px), transparent calc(50% + .7px)),
+        linear-gradient(0deg, transparent calc(50% - .7px), #a99d7c calc(50% - .7px), #a99d7c calc(50% + .7px), transparent calc(50% + .7px));
     }
-    .cell:nth-child(5n) { border-right: 0; }
+    .cell.rail-horizontal {
+      background-image:
+        linear-gradient(90deg, transparent calc(50% - .7px), #a99d7c calc(50% - .7px), #a99d7c calc(50% + .7px), transparent calc(50% + .7px)),
+        linear-gradient(0deg, transparent 43%, #8b7851 43% 46%, transparent 46% 54%, #8b7851 54% 57%, transparent 57%);
+    }
+    .cell.rail-vertical {
+      background-image:
+        linear-gradient(90deg, transparent 43%, #8b7851 43% 46%, transparent 46% 54%, #8b7851 54% 57%, transparent 57%),
+        linear-gradient(0deg, transparent calc(50% - .7px), #a99d7c calc(50% - .7px), #a99d7c calc(50% + .7px), transparent calc(50% + .7px));
+    }
+    .cell.rail-cross {
+      background-image:
+        linear-gradient(90deg, transparent 43%, #8b7851 43% 46%, transparent 46% 54%, #8b7851 54% 57%, transparent 57%),
+        linear-gradient(0deg, transparent 43%, #8b7851 43% 46%, transparent 46% 54%, #8b7851 54% 57%, transparent 57%);
+    }
     .cell.camp::before {
       position: absolute;
-      width: 62%;
-      height: 62%;
-      border: 1px solid #bba97e;
+      width: 68%;
+      height: 68%;
+      border: 1.5px solid #a58d5b;
       border-radius: 50%;
+      background: #f1e7ce;
       content: "";
       pointer-events: none;
     }
-    .cell.rail { background-color: #eee5cd; }
-    .cell.camp { background-color: #e9dfc3; }
-    .cell.selected { background-color: #f4d98d; }
+    .cell.selected::before {
+      position: absolute;
+      width: 68%;
+      height: 68%;
+      border: 2px solid #c39538;
+      border-radius: 50%;
+      background: #f4d98d;
+      content: "";
+      pointer-events: none;
+    }
     .cell.legal::after {
       position: absolute;
-      width: 10px;
-      height: 10px;
+      width: 12px;
+      height: 12px;
       border: 2px solid #517b50;
       border-radius: 50%;
-      background: #e8f4dc;
+      background: #e8f4dcdb;
       content: "";
       z-index: 1;
     }
     .cell.capture::after {
-      width: 70%;
-      height: 70%;
+      width: 72%;
+      height: 72%;
       border-color: #a94d40;
-      border-radius: 7px;
+      border-radius: 50%;
       background: #d98b6f44;
+    }
+    .cell.home-mark::after {
+      position: absolute;
+      z-index: 0;
+      color: #9c8b65;
+      content: "大本营";
+      font-size: clamp(8px, 1.3vw, 11px);
+      pointer-events: none;
     }
     .piece {
       position: relative;
@@ -186,6 +219,46 @@
     .piece.flag { border-radius: 11px; }
     .piece.mine { background: #d8ded1; }
     .piece.bomb { background: #ede3dc; }
+    .deployment {
+      margin: 13px 2px 2px;
+      padding: 12px;
+      border: 1px solid #e6deca;
+      border-radius: 11px;
+      background: #faf7ee;
+    }
+    .deployment-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .deployment-title { margin: 0; font-size: 13px; font-weight: 800; }
+    #deployment-status { color: var(--muted); font-size: 11px; }
+    #piece-tray { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    .tray-piece {
+      position: relative;
+      display: flex;
+      min-height: 47px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 2px;
+      border: 1px solid #ded5c0;
+      border-radius: 8px;
+      background: #fffdf8;
+      color: #695b46;
+      font-size: 10px;
+      line-height: 1.15;
+    }
+    .tray-piece .mini-piece { width: 23px; height: 23px; }
+    .tray-piece.selected { border-color: #b3883e; background: #f5ebd3; box-shadow: 0 0 0 1px #b3883e inset; }
+    .tray-piece:disabled { opacity: .43; cursor: default; }
+    .tray-count { position: absolute; top: 3px; right: 5px; color: #8a7a5a; font-size: 9px; font-weight: 700; }
+    .deployment-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .deployment-actions button { min-height: 37px; flex: 1; padding-inline: 8px; font-size: 12px; }
+    .deployment-actions button:disabled { opacity: .46; cursor: default; }
     .axis-label {
       position: absolute;
       left: 3px;
@@ -238,6 +311,37 @@
       text-align: center;
     }
     .game-over.visible { display: block; }
+    #rules-dialog {
+      width: min(540px, calc(100vw - 28px));
+      max-height: min(82vh, 760px);
+      padding: 0;
+      overflow: auto;
+      border: 1px solid #d8cba9;
+      border-radius: 15px;
+      background: #fffdf8;
+      color: var(--ink);
+      box-shadow: 0 24px 80px #10231e55;
+    }
+    #rules-dialog::backdrop { background: #17231fcc; backdrop-filter: blur(3px); }
+    .rules-content { padding: 20px; }
+    .rules-header {
+      position: sticky;
+      top: -20px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: -20px -20px 14px;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid #ebe4d5;
+      background: #fffdf8;
+    }
+    .rules-header h2 { margin: 0; font-size: 19px; }
+    .rules-close { width: 35px; min-height: 35px; padding: 0; font-size: 20px; }
+    .rules-content h3 { margin: 17px 0 6px; color: #80652f; font-size: 14px; }
+    .rules-content p, .rules-content li { color: #59685f; font-size: 13px; line-height: 1.75; }
+    .rules-content p { margin: 6px 0; }
+    .rules-content ul { margin: 5px 0; padding-left: 19px; }
     @media (max-width: 760px) {
       body { padding: 18px 12px 26px; }
       header { align-items: flex-start; flex-direction: column; gap: 15px; }
@@ -248,18 +352,20 @@
       .side-panel .divider { display: none; }
       .side-panel .rules { padding-left: 15px; }
       .game-panel { padding: 9px; }
-      #board { grid-template-rows: repeat(12, minmax(28px, 1fr)); }
-      .board-frame { padding: 6px; }
+      #board { width: min(100%, 300px); grid-template-rows: repeat(13, minmax(23px, 1fr)); }
+      .board-frame { padding: 6px 8px; }
       .statusbar { font-size: 11px; }
       .board-caption { font-size: 10px; }
       .piece { font-size: clamp(10px, 3vw, 15px); }
+      #piece-tray { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .deployment { padding: 10px; }
     }
     @media (max-width: 420px) {
       .side-panel { grid-template-columns: 1fr; }
       .controls { gap: 7px; }
       .control-label { display: none; }
       select, .quiet-button, .primary-button { padding: 0 10px; font-size: 12px; }
-      #board { grid-template-rows: repeat(12, minmax(25px, 1fr)); }
+      #board { grid-template-rows: repeat(13, minmax(23px, 1fr)); }
     }
   </style>
 </head>
@@ -278,6 +384,7 @@
           <option value="normal" selected>中级</option>
           <option value="hard">高级</option>
         </select>
+        <button id="show-rules" class="quiet-button" type="button">游戏规则</button>
         <button id="god-view" class="quiet-button" type="button" aria-pressed="false">上帝视角：关</button>
         <button id="new-game" class="primary-button" type="button">新开棋局</button>
       </div>
@@ -290,9 +397,20 @@
           <div id="status" aria-live="polite">选择棋子开始行棋</div>
         </div>
         <div class="board-frame">
-          <div id="board" role="grid" aria-label="5列12行军棋棋盘"></div>
+          <div id="board" role="grid" aria-label="5列13行军棋棋盘"></div>
         </div>
-        <div class="board-caption"><span>电脑阵地</span><span>点击棋子，再点击高亮位置行棋</span><span>你的阵地</span></div>
+        <div id="deployment" class="deployment">
+          <div class="deployment-head">
+            <p class="deployment-title">开局布阵 · 选择棋子后点选己方阵地</p>
+            <span id="deployment-status" aria-live="polite">已布置 0 / 25</span>
+          </div>
+          <div id="piece-tray" aria-label="待布置棋子"></div>
+          <div class="deployment-actions">
+            <button id="auto-deploy" class="quiet-button" type="button">自动补齐</button>
+            <button id="begin-game" class="primary-button" type="button" disabled>完成布阵，开始对弈</button>
+          </div>
+        </div>
+        <div class="board-caption"><span>电脑阵地</span><span id="board-hint">点选己方阵地上的交叉点布阵</span><span>你的阵地</span></div>
         <div id="game-over" class="game-over" role="status"></div>
       </section>
 
@@ -311,11 +429,10 @@
         <div class="divider"></div>
         <h2>行棋提示</h2>
         <ul class="rules">
-          <li>除地雷、军旗外，每回合可走一格。</li>
-          <li>司令至排长依军阶大小吃子；工兵可挖雷。</li>
-          <li>炸弹与任何棋子相遇都会同归于尽。</li>
-          <li>击败军旗，或让对手无棋可走即可获胜。</li>
-          <li>开启上帝视角可查看电脑棋子。</li>
+          <li>开局前先布置 25 枚棋子，军旗、地雷和炸弹位置受限。</li>
+          <li>铁路可长距离行棋；工兵能沿铁路转弯。</li>
+          <li>行营免受攻击；大本营内的棋子不能移动。</li>
+          <li>点击“游戏规则”查看完整行棋与吃子说明。</li>
         </ul>
         <div class="divider"></div>
         <div>
@@ -326,9 +443,50 @@
     </div>
   </main>
 
+  <dialog id="rules-dialog" aria-labelledby="rules-title">
+    <div class="rules-content">
+      <div class="rules-header">
+        <h2 id="rules-title">军棋玩法说明</h2>
+        <button id="close-rules" class="quiet-button rules-close" type="button" aria-label="关闭规则">×</button>
+      </div>
+      <p>本局采用常见双人暗棋陆战棋规则。棋盘交叉点代表棋位，双方各有 25 枚棋子。</p>
+      <h3>开局布阵</h3>
+      <ul>
+        <li>军旗必须放在己方后排的两个大本营之一。</li>
+        <li>地雷只能放在己方最后两排；炸弹不能放在最前沿一排。</li>
+        <li>其余棋子可放在己方阵地的空棋位；系统会为未布置的军旗、地雷保留合法位置。</li>
+      </ul>
+      <h3>棋子与军阶</h3>
+      <p>军阶由高到低：司令、军长、师长、旅长、团长、营长、连长、排长、工兵。军阶较高者吃掉较低者，同级相遇则同归于尽。</p>
+      <ul>
+        <li>工兵可挖除地雷；其他棋子碰到地雷会被炸毁，地雷保留。</li>
+        <li>炸弹与任何棋子相遇，双方同归于尽。</li>
+        <li>发生交锋后，存活棋子会翻开身份。</li>
+        <li>军旗不能移动；被对方吃掉即输。</li>
+        <li>地雷不能移动；司令至工兵按军阶参与行棋。</li>
+      </ul>
+      <h3>行棋与棋盘</h3>
+      <ul>
+        <li>每回合移动一枚棋子。普通道路每次只能沿相邻棋位走一步。</li>
+        <li>铁路上，非工兵可沿直线移动任意距离，不能转弯，也不能越过棋子。</li>
+        <li>工兵可沿铁路转弯，在没有棋子阻挡的铁路连通路线内行走。</li>
+        <li>行营（圆圈）内的棋子不会被攻击；大本营中的棋子不能移动。</li>
+        <li>不能进入己方已有棋子的棋位，也不能攻击位于行营内的敌棋。</li>
+      </ul>
+      <h3>胜负</h3>
+      <p>夺取敌方军旗，或使对方没有可行棋子，即获胜。上帝视角只用于查看尚未揭开的电脑棋子，不改变棋子能力与规则。</p>
+    </div>
+  </dialog>
+
   <script>
-    const ROWS = 12;
+    const ROWS = 13;
     const COLS = 5;
+    const PLAYER_HOME = [[12, 1], [12, 3]];
+    const AI_HOME = [[0, 1], [0, 3]];
+    const CAMP_CELLS = new Set([
+      "2:1", "2:3", "3:1", "3:3", "4:1", "4:3", "6:1", "6:3",
+      "8:1", "8:3", "9:1", "9:3", "10:1", "10:3"
+    ]);
     const pieces = [
       { type: "commander", label: "司", name: "司令", rank: 9, count: 1 },
       { type: "general", label: "军", name: "军长", rank: 8, count: 1 },
@@ -352,17 +510,25 @@
     const gameOverEl = document.querySelector("#game-over");
     const difficultyEl = document.querySelector("#difficulty");
     const godButton = document.querySelector("#god-view");
+    const deploymentEl = document.querySelector("#deployment");
+    const deploymentStatusEl = document.querySelector("#deployment-status");
+    const pieceTrayEl = document.querySelector("#piece-tray");
+    const beginGameButton = document.querySelector("#begin-game");
+    const autoDeployButton = document.querySelector("#auto-deploy");
+    const boardHintEl = document.querySelector("#board-hint");
     let board = [];
     let currentTurn = "player";
     let selected = null;
     let validMoves = [];
+    let selectedTrayType = null;
     let godView = false;
+    let phase = "setup";
     let gameOver = false;
     let aiTimer = null;
     let records = [];
 
     function makePiece(type, side) {
-      return { type, side, ...pieceInfo[type] };
+      return { type, side, revealed: false, ...pieceInfo[type] };
     }
 
     function shuffled(items) {
@@ -375,47 +541,207 @@
     }
 
     function setupSide(side, rows) {
-      const backRow = side === "ai" ? 0 : 11;
       const allowed = [];
       rows.forEach(row => {
         for (let col = 0; col < COLS; col++) allowed.push([row, col]);
       });
-      const placements = [];
-      const flagCell = [backRow, 2];
-      placements.push([flagCell, "flag"]);
-      const mineCells = shuffled(allowed.filter(([row, col]) =>
-        Math.abs(row - backRow) <= 1 && !(row === backRow && col === 2)
-      )).slice(0, 3);
-      mineCells.forEach(cell => placements.push([cell, "mine"]));
-
-      const used = new Set([flagCell, ...mineCells].map(([row, col]) => `${row}:${col}`));
+      const occupied = new Set();
+      const placeRandom = (type, candidates) => {
+        const available = shuffled(candidates.filter(([row, col]) => !occupied.has(`${row}:${col}`)));
+        const [row, col] = available[0];
+        occupied.add(`${row}:${col}`);
+        board[row][col] = makePiece(type, side);
+      };
+      const home = side === "ai" ? AI_HOME : PLAYER_HOME;
+      const rearRows = side === "ai" ? [0, 1] : [11, 12];
+      const frontRow = side === "ai" ? 5 : 7;
+      placeRandom("flag", home);
+      for (let i = 0; i < pieceInfo.mine.count; i++) {
+        placeRandom("mine", allowed.filter(([row]) => rearRows.includes(row)));
+      }
+      for (let i = 0; i < pieceInfo.bomb.count; i++) {
+        placeRandom("bomb", allowed.filter(([row]) => row !== frontRow));
+      }
       const remainingTypes = [];
       pieces.forEach(piece => {
-        if (piece.type === "flag" || piece.type === "mine") return;
+        if (["flag", "mine", "bomb"].includes(piece.type)) return;
         for (let i = 0; i < piece.count; i++) remainingTypes.push(piece.type);
       });
-      const remainingCells = shuffled(allowed.filter(([row, col]) => !used.has(`${row}:${col}`)));
+      const remainingCells = shuffled(allowed.filter(([row, col]) => !occupied.has(`${row}:${col}`)));
       shuffled(remainingTypes).forEach((type, index) => {
-        placements.push([remainingCells[index], type]);
-      });
-      placements.forEach(([[row, col], type]) => {
+        const [row, col] = remainingCells[index];
+        occupied.add(`${row}:${col}`);
         board[row][col] = makePiece(type, side);
       });
+    }
+
+    function isHeadquarters(row, col, side = "player") {
+      return (side === "player" ? PLAYER_HOME : AI_HOME).some(([homeRow, homeCol]) => homeRow === row && homeCol === col);
+    }
+
+    function isCamp(row, col) {
+      return CAMP_CELLS.has(`${row}:${col}`);
+    }
+
+    function isValidDeployment(type, row, col, source = null) {
+      if (row < 7 || row > 12 || board[row][col]) return false;
+      if (type === "flag" && !isHeadquarters(row, col)) return false;
+      if (type === "mine" && row < 11) return false;
+      if (type === "bomb" && row === 7) return false;
+
+      const emptyAfterPlacement = (cells) => cells.filter(([cellRow, cellCol]) => {
+        const isSource = source?.row === cellRow && source?.col === cellCol;
+        const isDestination = row === cellRow && col === cellCol;
+        return (isSource || board[cellRow][cellCol] === null) && !isDestination;
+      }).length;
+      if (type !== "flag" && remainingCount("flag") > 0 &&
+          emptyAfterPlacement(PLAYER_HOME) < remainingCount("flag")) return false;
+      const mineCells = [[11, 0], [11, 1], [11, 2], [11, 3], [11, 4], [12, 0], [12, 1], [12, 2], [12, 3], [12, 4]];
+      if (type !== "mine" && row >= 11 && remainingCount("mine") > 0 &&
+          emptyAfterPlacement(mineCells) < remainingCount("mine")) return false;
+      return true;
     }
 
     function startGame() {
       clearTimeout(aiTimer);
       board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
-      setupSide("ai", [0, 1, 2, 3, 4]);
-      setupSide("player", [7, 8, 9, 10, 11]);
+      setupSide("ai", [0, 1, 2, 3, 4, 5]);
+      phase = "setup";
       currentTurn = "player";
       selected = null;
       validMoves = [];
+      selectedTrayType = null;
       gameOver = false;
       records = [];
       capturedEl.textContent = "尚未发生交锋";
       gameOverEl.classList.remove("visible");
+      statusEl.textContent = "选择棋子，在己方阵地安排开局";
+      render();
+    }
+
+    function placedCount() {
+      return board.flat().filter(piece => piece?.side === "player").length;
+    }
+
+    function remainingCount(type) {
+      return pieceInfo[type].count - board.flat().filter(piece =>
+        piece?.side === "player" && piece.type === type
+      ).length;
+    }
+
+    function renderTray() {
+      pieceTrayEl.replaceChildren();
+      pieces.forEach(info => {
+        const remaining = remainingCount(info.type);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `tray-piece${selectedTrayType === info.type ? " selected" : ""}`;
+        button.disabled = phase !== "setup" || remaining === 0;
+        button.setAttribute("aria-label", `${info.name}，剩余${remaining}枚`);
+        button.setAttribute("aria-pressed", String(selectedTrayType === info.type));
+        button.innerHTML = `<span class="mini-piece">${info.label}</span><span>${info.name}</span><span class="tray-count">${remaining}/${info.count}</span>`;
+        button.addEventListener("click", () => {
+          if (phase !== "setup" || remainingCount(info.type) === 0) return;
+          selectedTrayType = selectedTrayType === info.type ? null : info.type;
+          selected = null;
+          statusEl.textContent = selectedTrayType ? `已选${info.name}，点击己方阵地的空位放置` : "选择棋子，在己方阵地安排开局";
+          render();
+        });
+        pieceTrayEl.append(button);
+      });
+      const total = placedCount();
+      deploymentStatusEl.textContent = `已布置 ${total} / 25`;
+      beginGameButton.disabled = total !== 25;
+      autoDeployButton.disabled = total === 25;
+    }
+
+    function finishDeployment() {
+      if (phase !== "setup" || placedCount() !== 25) return;
+      phase = "playing";
+      currentTurn = "player";
+      selected = null;
+      selectedTrayType = null;
       statusEl.textContent = "选择棋子开始行棋";
+      render();
+    }
+
+    function autoCompleteDeployment() {
+      if (phase !== "setup") return;
+      const missing = [];
+      pieces.forEach(info => {
+        for (let i = 0; i < remainingCount(info.type); i++) missing.push(info.type);
+      });
+      missing.sort((a, b) => {
+        const priority = { flag: 0, mine: 1, bomb: 2 };
+        return (priority[a] ?? 3) - (priority[b] ?? 3);
+      });
+      shuffled(missing).sort((a, b) => {
+        const priority = { flag: 0, mine: 1, bomb: 2 };
+        return (priority[a] ?? 3) - (priority[b] ?? 3);
+      }).forEach(type => {
+        if (phase !== "setup") return;
+        const candidates = shuffled(board.flatMap((row, rowIndex) =>
+          row.map((piece, colIndex) => piece === null && isValidDeployment(type, rowIndex, colIndex) ? [rowIndex, colIndex] : null).filter(Boolean)
+        ));
+        if (!candidates.length) {
+          phase = "setup-error";
+          return;
+        }
+        const [row, col] = candidates[0];
+        board[row][col] = makePiece(type, "player");
+      });
+      if (phase === "setup-error") {
+        phase = "setup";
+        statusEl.textContent = "无法自动补齐，请先为军旗、地雷保留合法位置";
+        render();
+        return;
+      }
+      selected = null;
+      selectedTrayType = null;
+      statusEl.textContent = "已随机补齐剩余棋子，可继续调整后开局";
+      render();
+    }
+
+    function handleSetupCell(row, col) {
+      if (row < 7 || row > 12) {
+        statusEl.textContent = "只能在下方己方阵地布置棋子";
+        return;
+      }
+      const piece = board[row][col];
+      if (selected) {
+        if (selected.row === row && selected.col === col) {
+          board[row][col] = null;
+          selected = null;
+          statusEl.textContent = "棋子已收回待布置区";
+        } else if (!piece) {
+          const movingPiece = board[selected.row][selected.col];
+          if (isValidDeployment(movingPiece.type, row, col, selected)) {
+            board[row][col] = movingPiece;
+            board[selected.row][selected.col] = null;
+            selected = null;
+            statusEl.textContent = "棋子位置已调整";
+          } else {
+            statusEl.textContent = "该棋子不能布置在此位置";
+          }
+        } else {
+          selected = { row, col };
+          statusEl.textContent = "已选中棋子，点击空位移动，或再点一次收回";
+        }
+      } else if (selectedTrayType && !piece) {
+        if (isValidDeployment(selectedTrayType, row, col)) {
+          board[row][col] = makePiece(selectedTrayType, "player");
+          selectedTrayType = null;
+          statusEl.textContent = "棋子已放置，可继续布阵";
+        } else {
+          statusEl.textContent = "此棋子不符合布阵位置限制";
+        }
+      } else if (piece) {
+        selected = { row, col };
+        selectedTrayType = null;
+        statusEl.textContent = "已选中棋子，点击空位移动，或再点一次收回";
+      } else {
+        statusEl.textContent = "先从棋子区选择一枚棋子";
+      }
       render();
     }
 
@@ -423,17 +749,69 @@
       return row >= 0 && row < ROWS && col >= 0 && col < COLS;
     }
 
+    function isRailEdge(row, col, nextRow, nextCol) {
+      if (!inBounds(row, col) || !inBounds(nextRow, nextCol)) return false;
+      if (Math.abs(row - nextRow) + Math.abs(col - nextCol) !== 1) return false;
+      if (row === nextRow && [1, 5, 7, 11].includes(row)) return true;
+      if (col === nextCol && (col === 0 || col === 4) &&
+          Math.min(row, nextRow) >= 1 && Math.max(row, nextRow) <= 11) return true;
+      return col === 2 && nextCol === 2 && Math.min(row, nextRow) >= 5 && Math.max(row, nextRow) <= 7;
+    }
+
+    function isHeadquartersForPiece(row, col, piece) {
+      return isHeadquarters(row, col, piece.side);
+    }
+
+    function canMoveTo(row, col, piece) {
+      const target = board[row][col];
+      if (target?.side === piece.side) return false;
+      return !(target && target.side !== piece.side && isCamp(row, col));
+    }
+
     function getMoves(row, col, piece) {
-      if (piece.type === "mine" || piece.type === "flag") return [];
-      const moves = [];
+      if (piece.type === "mine" || piece.type === "flag" || isHeadquartersForPiece(row, col, piece)) return [];
+      const moves = new Map();
+      const addMove = (targetRow, targetCol) => {
+        moves.set(`${targetRow}:${targetCol}`, { row: targetRow, col: targetCol });
+      };
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
         const nextRow = row + dr;
         const nextCol = col + dc;
         if (!inBounds(nextRow, nextCol)) return;
-        const target = board[nextRow][nextCol];
-        if (!target || target.side !== piece.side) moves.push({ row: nextRow, col: nextCol });
+        if (canMoveTo(nextRow, nextCol, piece)) addMove(nextRow, nextCol);
       });
-      return moves;
+
+      if (piece.type === "engineer") {
+        const queue = [[row, col]];
+        const visited = new Set([`${row}:${col}`]);
+        while (queue.length) {
+          const [currentRow, currentCol] = queue.shift();
+          [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+            const nextRow = currentRow + dr;
+            const nextCol = currentCol + dc;
+            const key = `${nextRow}:${nextCol}`;
+            if (!inBounds(nextRow, nextCol) || visited.has(key) ||
+                !isRailEdge(currentRow, currentCol, nextRow, nextCol)) return;
+            if (!canMoveTo(nextRow, nextCol, piece)) return;
+            visited.add(key);
+            addMove(nextRow, nextCol);
+            if (!board[nextRow][nextCol]) queue.push([nextRow, nextCol]);
+          });
+        }
+      } else {
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+          let currentRow = row;
+          let currentCol = col;
+          while (isRailEdge(currentRow, currentCol, currentRow + dr, currentCol + dc)) {
+            currentRow += dr;
+            currentCol += dc;
+            if (!canMoveTo(currentRow, currentCol, piece)) break;
+            addMove(currentRow, currentCol);
+            if (board[currentRow][currentCol]) break;
+          }
+        });
+      }
+      return [...moves.values()];
     }
 
     function render() {
@@ -442,21 +820,29 @@
         for (let col = 0; col < COLS; col++) {
           const cell = document.createElement("button");
           cell.type = "button";
-          cell.className = "cell rail";
+          cell.className = "cell";
+          const horizontalRail = [1, 5, 7, 11].includes(row);
+          const verticalRail = ((col === 0 || col === 4) && row >= 1 && row <= 11) ||
+            (col === 2 && row >= 5 && row <= 7);
+          if (horizontalRail && verticalRail) cell.classList.add("rail-cross");
+          else if (horizontalRail) cell.classList.add("rail-horizontal");
+          else if (verticalRail) cell.classList.add("rail-vertical");
           cell.setAttribute("role", "gridcell");
           cell.setAttribute("aria-label", `${row + 1}行${col + 1}列`);
-          if ([[2, 2], [4, 1], [4, 3], [7, 1], [7, 3], [9, 2]].some(([r, c]) => r === row && c === col)) {
-            cell.classList.add("camp");
-          }
+          if (isCamp(row, col)) cell.classList.add("camp");
+          if ((row === 0 || row === 12) && (col === 1 || col === 3)) cell.classList.add("home-mark");
           if (selected && selected.row === row && selected.col === col) cell.classList.add("selected");
           const move = validMoves.find(item => item.row === row && item.col === col);
           if (move) cell.classList.add(board[row][col] ? "capture" : "legal");
 
           const piece = board[row][col];
+          const deployType = selectedTrayType || (selected ? board[selected.row][selected.col]?.type : null);
+          if (phase === "setup" && deployType && !piece &&
+              isValidDeployment(deployType, row, col, selected)) cell.classList.add("legal");
           if (piece) {
             const token = document.createElement("span");
             token.className = `piece ${piece.side === "player" ? "player" : "enemy"} ${piece.type}`;
-            const concealed = piece.side === "ai" && !godView;
+            const concealed = piece.side === "ai" && !godView && !piece.revealed;
             if (concealed) {
               token.classList.add("hidden");
               token.textContent = "军";
@@ -467,19 +853,22 @@
             }
             cell.append(token);
           }
-          cell.addEventListener("click", () => handleCell(row, col));
+          cell.addEventListener("click", () => phase === "setup" ? handleSetupCell(row, col) : handleCell(row, col));
           boardEl.append(cell);
         }
       }
       const isPlayerTurn = currentTurn === "player";
       turnEl.classList.toggle("ai", !isPlayerTurn);
-      turnLabel.textContent = gameOver ? "对局结束" : isPlayerTurn ? "你的回合" : "电脑思考中";
+      turnLabel.textContent = phase === "setup" ? "开局布阵" : gameOver ? "对局结束" : isPlayerTurn ? "你的回合" : "电脑思考中";
+      deploymentEl.hidden = phase !== "setup";
+      boardHintEl.textContent = phase === "setup" ? "点选己方阵地上的交叉点布阵" : "点选棋子，再选择相邻位置";
+      renderTray();
       godButton.setAttribute("aria-pressed", String(godView));
       godButton.textContent = `上帝视角：${godView ? "开" : "关"}`;
     }
 
     function handleCell(row, col) {
-      if (gameOver || currentTurn !== "player") return;
+      if (phase !== "playing" || gameOver || currentTurn !== "player") return;
       const piece = board[row][col];
       if (selected && validMoves.some(move => move.row === row && move.col === col)) {
         playMove(selected.row, selected.col, row, col);
@@ -501,7 +890,11 @@
       const attacker = board[fromRow][fromCol];
       const defender = board[toRow][toCol];
       let result = "move";
-      if (defender) result = resolveCombat(attacker, defender);
+      if (defender) {
+        attacker.revealed = true;
+        defender.revealed = true;
+        result = resolveCombat(attacker, defender);
+      }
 
       if (!defender || result === "attacker") {
         board[toRow][toCol] = attacker;
@@ -583,7 +976,9 @@
       const target = move.target;
       let value = Math.random() * (level === "hard" ? 0.3 : level === "normal" ? 2.8 : 7);
       if (target) {
-        if (target.type === "flag") value += 1000;
+        if (target.side === "player" && !target.revealed) {
+          value += move.piece.type === "bomb" ? 5 : move.piece.type === "engineer" ? 2 : move.piece.rank >= 7 ? 6 : 0;
+        } else if (target.type === "flag") value += 1000;
         else if (target.type === "bomb") value += Math.max(2, move.piece.rank * 0.75);
         else if (target.type === "mine") value += move.piece.type === "engineer" ? 16 : -20;
         else if (move.piece.type === "bomb") value += target.rank > 5 ? 13 : 5;
@@ -630,6 +1025,14 @@
     }
 
     document.querySelector("#new-game").addEventListener("click", startGame);
+    beginGameButton.addEventListener("click", finishDeployment);
+    autoDeployButton.addEventListener("click", autoCompleteDeployment);
+    document.querySelector("#show-rules").addEventListener("click", () => {
+      document.querySelector("#rules-dialog").showModal();
+    });
+    document.querySelector("#close-rules").addEventListener("click", () => {
+      document.querySelector("#rules-dialog").close();
+    });
     godButton.addEventListener("click", () => {
       godView = !godView;
       render();
