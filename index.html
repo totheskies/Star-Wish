@@ -50,22 +50,36 @@
     h1 { margin: 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: .08em; }
     .subtitle { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
     .controls {
-      display: flex;
+      position: relative;
+      display: grid;
+      width: min(560px, 100%);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       align-items: center;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-      gap: 9px;
+      gap: 8px;
     }
-    .control-label { color: var(--muted); font-size: 12px; }
+    .control-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
     select, .quiet-button, .primary-button {
-      min-height: 39px;
+      width: 100%;
+      height: 42px;
+      min-width: 0;
       border: 1px solid #d5d0bf;
       border-radius: 9px;
       background: #fffdf7;
       color: var(--ink);
-      padding: 0 13px;
+      padding: 0 9px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
     }
-    select { min-width: 104px; }
+    select { text-align: center; }
     .primary-button {
       border-color: var(--green);
       background: var(--green);
@@ -77,6 +91,10 @@
     .quiet-button:hover, select:hover { border-color: #9c9275; }
     .quiet-button[aria-pressed="true"] { border-color: #b3883e; background: #f5ebd3; }
     .quiet-button { font-weight: 650; }
+    button:focus-visible, select:focus-visible {
+      outline: 3px solid #d5a840;
+      outline-offset: 2px;
+    }
     .layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 260px;
@@ -104,25 +122,44 @@
     .turn.ai .turn-dot { background: #687b72; }
     #status { color: var(--muted); text-align: right; }
     .board-frame {
-      padding: 10px 12px;
-      border: 1px solid #d1c5a5;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #f8f1dc, #eee4c9);
+      padding: 10px;
+      border: 2px solid #2e3930;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #526d5f, #334d42);
+      box-shadow: inset 0 0 0 1px #ffffff22, 0 8px 18px #192c2540;
     }
     #board {
+      position: relative;
+      isolation: isolate;
       display: grid;
-      width: min(100%, 340px);
+      width: min(100%, 650px);
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      grid-template-rows: repeat(13, minmax(35px, 1fr));
-      aspect-ratio: 5 / 13;
-      overflow: hidden;
-      border: 1px solid #a48f62;
-      background: #f0e7d0;
+      grid-template-rows: repeat(12, minmax(33px, 1fr));
+      aspect-ratio: 0.79;
+      overflow: visible;
+      border: 2px solid #2e2a21;
+      border-radius: 4px;
+      background: #eee3c9;
+      box-shadow: 0 2px 6px #1a251e77;
       touch-action: manipulation;
       margin: 0 auto;
     }
+    .road-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .road-overlay line {
+      stroke: #8e7f60;
+      stroke-width: 2.5;
+      opacity: .78;
+    }
     .cell {
       position: relative;
+      z-index: 1;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -136,7 +173,9 @@
       background:
         linear-gradient(90deg, transparent calc(50% - .7px), #a99d7c calc(50% - .7px), #a99d7c calc(50% + .7px), transparent calc(50% + .7px)),
         linear-gradient(0deg, transparent calc(50% - .7px), #a99d7c calc(50% - .7px), #a99d7c calc(50% + .7px), transparent calc(50% + .7px));
+      transition: background-color .16s ease, box-shadow .16s ease;
     }
+    .cell:focus-visible { z-index: 4; outline: 3px solid #d5a840; outline-offset: -3px; }
     .cell.rail-horizontal {
       background-image:
         linear-gradient(90deg, transparent calc(50% - .7px), #a99d7c calc(50% - .7px), #a99d7c calc(50% + .7px), transparent calc(50% + .7px)),
@@ -152,6 +191,22 @@
         linear-gradient(90deg, transparent 43%, #8b7851 43% 46%, transparent 46% 54%, #8b7851 54% 57%, transparent 57%),
         linear-gradient(0deg, transparent 43%, #8b7851 43% 46%, transparent 46% 54%, #8b7851 54% 57%, transparent 57%);
     }
+    .cell.mountain-edge {
+      background-color: #e6d9bb;
+    }
+    .cell.mountain-edge::before {
+      position: absolute;
+      right: -1px;
+      bottom: -3px;
+      left: -1px;
+      z-index: 1;
+      height: 5px;
+      border-top: 1px solid #72644e;
+      border-bottom: 1px solid #72644e;
+      background: repeating-linear-gradient(110deg, #877354 0 4px, #d6c6a4 4px 8px);
+      content: "";
+      pointer-events: none;
+    }
     .cell.camp::before {
       position: absolute;
       width: 68%;
@@ -161,6 +216,10 @@
       background: #f1e7ce;
       content: "";
       pointer-events: none;
+    }
+    .cell.camp:hover::before {
+      border-color: #b3883e;
+      box-shadow: 0 0 0 3px #d7b76b55;
     }
     .cell.selected::before {
       position: absolute;
@@ -174,20 +233,27 @@
     }
     .cell.legal::after {
       position: absolute;
-      width: 12px;
-      height: 12px;
-      border: 2px solid #517b50;
+      display: grid;
+      width: clamp(20px, 30%, 34px);
+      height: clamp(20px, 30%, 34px);
+      place-items: center;
+      border: 1.5px solid #436d4d;
       border-radius: 50%;
-      background: #e8f4dcdb;
-      content: "";
+      background: #f4f4dff2;
+      box-shadow: 0 2px 5px #1c332d44;
+      color: #315d3b;
+      content: attr(data-arrow);
+      font-size: clamp(12px, 2vw, 19px);
+      font-weight: 900;
       z-index: 1;
     }
     .cell.capture::after {
-      width: 72%;
-      height: 72%;
+      width: 58%;
+      height: 58%;
       border-color: #a94d40;
       border-radius: 50%;
-      background: #d98b6f44;
+      background: #f2d6cde8;
+      color: #a33e36;
     }
     .cell.home-mark::after {
       position: absolute;
@@ -201,24 +267,59 @@
       position: relative;
       z-index: 2;
       display: flex;
-      width: min(76%, 54px);
-      aspect-ratio: 1;
+      width: 84%;
+      height: 68%;
       align-items: center;
       justify-content: center;
-      border: 2px solid currentColor;
-      border-radius: 50%;
-      background: #fffaf0;
-      box-shadow: 0 2px 3px #332c1b33, inset 0 0 0 2px #ffffffa8;
-      font-size: clamp(11px, 1.65vw, 16px);
+      border: 2px solid #bba06c;
+      border-radius: 7px;
+      background: linear-gradient(145deg, #fffdf4, #eadbb9);
+      box-shadow: 0 3px 0 #66523b, 0 5px 8px #352a1e44, inset 0 0 0 1px #fff9e6;
+      color: #274c75;
+      font-size: clamp(11px, 2.15vw, 19px);
       font-weight: 900;
+      letter-spacing: .04em;
+      white-space: nowrap;
       user-select: none;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
     }
-    .piece.player { color: #a33e36; }
-    .piece.enemy { color: #344b55; }
-    .piece.hidden { border-color: #465e53; background: #415b50; color: #fff8df; font-size: 13px; }
-    .piece.flag { border-radius: 11px; }
-    .piece.mine { background: #d8ded1; }
-    .piece.bomb { background: #ede3dc; }
+    .piece.player { color: #214e80; }
+    .piece.enemy:not(.hidden) { color: #9c3d32; }
+    .piece.hidden {
+      border-color: #f2bd84;
+      background: linear-gradient(145deg, #c43e33, #8e211d);
+      box-shadow: 0 3px 0 #5c1e19, 0 5px 8px #352a1e55, inset 0 0 0 1px #f4c18e;
+      color: #fff3d8;
+      font-size: clamp(12px, 2vw, 17px);
+    }
+    .piece.flag { border-color: #c99e44; background: linear-gradient(145deg, #fff3c9, #e8c976); color: #9c3d32; }
+    .piece.mine { border-color: #8e8d70; background: linear-gradient(145deg, #eff0df, #d2d7bd); color: #48533e; }
+    .piece.bomb { border-color: #a26c57; background: linear-gradient(145deg, #f5e1d3, #dfb5a2); color: #813a32; }
+    .cell:hover { background-color: #ead9b5; }
+    .cell:has(.piece):hover { z-index: 3; }
+    .cell:has(.piece):hover .piece {
+      transform: translateY(-3px) scale(1.045);
+      box-shadow: 0 5px 0 #66523b, 0 8px 12px #352a1e55, inset 0 0 0 1px #fff9e6;
+      filter: brightness(1.04);
+    }
+    .cell.selected { z-index: 4; }
+    .cell.selected .piece {
+      z-index: 5;
+      animation: piece-lift .22s cubic-bezier(.2,.8,.2,1) forwards;
+    }
+    @keyframes piece-lift {
+      to {
+        transform: translateY(-9px) scale(1.09);
+        box-shadow: 0 6px 0 #66523b, 0 12px 16px #2b211b66, inset 0 0 0 1px #fff9e6;
+        filter: brightness(1.07);
+      }
+    }
+    @media (hover: none) {
+      .cell:has(.piece):hover .piece { transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
     .deployment {
       margin: 13px 2px 2px;
       padding: 12px;
@@ -345,27 +446,26 @@
     @media (max-width: 760px) {
       body { padding: 18px 12px 26px; }
       header { align-items: flex-start; flex-direction: column; gap: 15px; }
-      .controls { justify-content: flex-start; }
+      .controls { width: 100%; }
       .layout { grid-template-columns: minmax(0, 1fr); gap: 13px; }
       .side-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
       .side-panel h2 { grid-column: 1 / -1; }
       .side-panel .divider { display: none; }
       .side-panel .rules { padding-left: 15px; }
       .game-panel { padding: 9px; }
-      #board { width: min(100%, 300px); grid-template-rows: repeat(13, minmax(23px, 1fr)); }
+      #board { width: min(100%, 650px); grid-template-rows: repeat(12, minmax(25px, 1fr)); }
       .board-frame { padding: 6px 8px; }
       .statusbar { font-size: 11px; }
       .board-caption { font-size: 10px; }
-      .piece { font-size: clamp(10px, 3vw, 15px); }
+      .piece { font-size: clamp(10px, 3.2vw, 18px); }
       #piece-tray { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .deployment { padding: 10px; }
     }
     @media (max-width: 420px) {
       .side-panel { grid-template-columns: 1fr; }
-      .controls { gap: 7px; }
-      .control-label { display: none; }
-      select, .quiet-button, .primary-button { padding: 0 10px; font-size: 12px; }
-      #board { grid-template-rows: repeat(13, minmax(23px, 1fr)); }
+      .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      select, .quiet-button, .primary-button { height: 42px; padding: 0 7px; font-size: 12px; }
+      #board { grid-template-rows: repeat(12, minmax(24px, 1fr)); }
     }
   </style>
 </head>
@@ -397,7 +497,7 @@
           <div id="status" aria-live="polite">选择棋子开始行棋</div>
         </div>
         <div class="board-frame">
-          <div id="board" role="grid" aria-label="5列13行军棋棋盘"></div>
+          <div id="board" role="grid" aria-label="5列12行军棋棋盘"></div>
         </div>
         <div id="deployment" class="deployment">
           <div class="deployment-head">
@@ -410,7 +510,7 @@
             <button id="begin-game" class="primary-button" type="button" disabled>完成布阵，开始对弈</button>
           </div>
         </div>
-        <div class="board-caption"><span>电脑阵地</span><span id="board-hint">点选己方阵地上的交叉点布阵</span><span>你的阵地</span></div>
+        <div class="board-caption"><span>电脑阵地</span><span id="board-hint">点选己方阵地上的棋位布阵</span><span>你的阵地</span></div>
         <div id="game-over" class="game-over" role="status"></div>
       </section>
 
@@ -471,6 +571,7 @@
         <li>铁路上，非工兵可沿直线移动任意距离，不能转弯，也不能越过棋子。</li>
         <li>工兵可沿铁路转弯，在没有棋子阻挡的铁路连通路线内行走。</li>
         <li>行营（圆圈）内的棋子不会被攻击；大本营中的棋子不能移动。</li>
+        <li>斜线路径经行营连接；山界位置不可通行，河界铁路仍可通行。</li>
         <li>不能进入己方已有棋子的棋位，也不能攻击位于行营内的敌棋。</li>
       </ul>
       <h3>胜负</h3>
@@ -479,14 +580,15 @@
   </dialog>
 
   <script>
-    const ROWS = 13;
+    const ROWS = 12;
     const COLS = 5;
-    const PLAYER_HOME = [[12, 1], [12, 3]];
+    const PLAYER_HOME = [[11, 1], [11, 3]];
     const AI_HOME = [[0, 1], [0, 3]];
     const CAMP_CELLS = new Set([
-      "2:1", "2:3", "3:1", "3:3", "4:1", "4:3", "6:1", "6:3",
-      "8:1", "8:3", "9:1", "9:3", "10:1", "10:3"
+      "2:1", "2:3", "3:2", "4:1", "4:3",
+      "7:1", "7:3", "8:2", "9:1", "9:3"
     ]);
+    const MOUNTAIN_EDGES = new Set(["5:1", "5:3"]);
     const pieces = [
       { type: "commander", label: "司", name: "司令", rank: 9, count: 1 },
       { type: "general", label: "军", name: "军长", rank: 8, count: 1 },
@@ -543,7 +645,9 @@
     function setupSide(side, rows) {
       const allowed = [];
       rows.forEach(row => {
-        for (let col = 0; col < COLS; col++) allowed.push([row, col]);
+        for (let col = 0; col < COLS; col++) {
+          if (!isCamp(row, col)) allowed.push([row, col]);
+        }
       });
       const occupied = new Set();
       const placeRandom = (type, candidates) => {
@@ -553,8 +657,8 @@
         board[row][col] = makePiece(type, side);
       };
       const home = side === "ai" ? AI_HOME : PLAYER_HOME;
-      const rearRows = side === "ai" ? [0, 1] : [11, 12];
-      const frontRow = side === "ai" ? 5 : 7;
+      const rearRows = side === "ai" ? [0, 1] : [10, 11];
+      const frontRow = side === "ai" ? 5 : 6;
       placeRandom("flag", home);
       for (let i = 0; i < pieceInfo.mine.count; i++) {
         placeRandom("mine", allowed.filter(([row]) => rearRows.includes(row)));
@@ -584,10 +688,10 @@
     }
 
     function isValidDeployment(type, row, col, source = null) {
-      if (row < 7 || row > 12 || board[row][col]) return false;
+      if (row < 6 || row > 11 || board[row][col] || isCamp(row, col)) return false;
       if (type === "flag" && !isHeadquarters(row, col)) return false;
-      if (type === "mine" && row < 11) return false;
-      if (type === "bomb" && row === 7) return false;
+      if (type === "mine" && row < 10) return false;
+      if (type === "bomb" && row === 6) return false;
 
       const emptyAfterPlacement = (cells) => cells.filter(([cellRow, cellCol]) => {
         const isSource = source?.row === cellRow && source?.col === cellCol;
@@ -596,8 +700,8 @@
       }).length;
       if (type !== "flag" && remainingCount("flag") > 0 &&
           emptyAfterPlacement(PLAYER_HOME) < remainingCount("flag")) return false;
-      const mineCells = [[11, 0], [11, 1], [11, 2], [11, 3], [11, 4], [12, 0], [12, 1], [12, 2], [12, 3], [12, 4]];
-      if (type !== "mine" && row >= 11 && remainingCount("mine") > 0 &&
+      const mineCells = [[10, 0], [10, 1], [10, 2], [10, 3], [10, 4], [11, 0], [11, 1], [11, 2], [11, 3], [11, 4]];
+      if (type !== "mine" && row >= 10 && remainingCount("mine") > 0 &&
           emptyAfterPlacement(mineCells) < remainingCount("mine")) return false;
       return true;
     }
@@ -703,7 +807,7 @@
     }
 
     function handleSetupCell(row, col) {
-      if (row < 7 || row > 12) {
+      if (row < 6 || row > 11) {
         statusEl.textContent = "只能在下方己方阵地布置棋子";
         return;
       }
@@ -752,10 +856,26 @@
     function isRailEdge(row, col, nextRow, nextCol) {
       if (!inBounds(row, col) || !inBounds(nextRow, nextCol)) return false;
       if (Math.abs(row - nextRow) + Math.abs(col - nextCol) !== 1) return false;
-      if (row === nextRow && [1, 5, 7, 11].includes(row)) return true;
+      if (isMountainCrossing(row, col, nextRow, nextCol)) return false;
+      if (row === nextRow && [1, 5, 6, 10].includes(row)) return true;
       if (col === nextCol && (col === 0 || col === 4) &&
-          Math.min(row, nextRow) >= 1 && Math.max(row, nextRow) <= 11) return true;
-      return col === 2 && nextCol === 2 && Math.min(row, nextRow) >= 5 && Math.max(row, nextRow) <= 7;
+          Math.min(row, nextRow) >= 1 && Math.max(row, nextRow) <= 10) return true;
+      return col === 2 && nextCol === 2 && Math.min(row, nextRow) >= 5 && Math.max(row, nextRow) <= 6;
+    }
+
+    function isMountainCrossing(row, col, nextRow, nextCol) {
+      if (Math.min(row, nextRow) !== 5 || Math.max(row, nextRow) !== 6) return false;
+      return [...MOUNTAIN_EDGES].some(key => {
+        const mountainCol = Number(key.split(":")[1]);
+        return (col === mountainCol || nextCol === mountainCol) &&
+          Math.abs(col - nextCol) <= 1;
+      });
+    }
+
+    function isDiagonalRoad(row, col, nextRow, nextCol) {
+      if (Math.abs(row - nextRow) !== 1 || Math.abs(col - nextCol) !== 1) return false;
+      if (isMountainCrossing(row, col, nextRow, nextCol)) return false;
+      return isCamp(row, col) || isCamp(nextRow, nextCol);
     }
 
     function isHeadquartersForPiece(row, col, piece) {
@@ -774,10 +894,12 @@
       const addMove = (targetRow, targetCol) => {
         moves.set(`${targetRow}:${targetCol}`, { row: targetRow, col: targetCol });
       };
-      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+      [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([dr, dc]) => {
         const nextRow = row + dr;
         const nextCol = col + dc;
         if (!inBounds(nextRow, nextCol)) return;
+        if (isMountainCrossing(row, col, nextRow, nextCol)) return;
+        if (dr !== 0 && dc !== 0 && !isDiagonalRoad(row, col, nextRow, nextCol)) return;
         if (canMoveTo(nextRow, nextCol, piece)) addMove(nextRow, nextCol);
       });
 
@@ -814,6 +936,34 @@
       return [...moves.values()];
     }
 
+    function moveArrow(fromRow, fromCol, toRow, toCol, piece) {
+      const arrows = {
+        "1:0": "↓", "-1:0": "↑", "0:1": "→", "0:-1": "←",
+        "1:1": "↘", "1:-1": "↙", "-1:1": "↗", "-1:-1": "↖"
+      };
+      if (piece.type !== "engineer" || Math.abs(fromRow - toRow) + Math.abs(fromCol - toCol) === 1) {
+        return arrows[`${Math.sign(toRow - fromRow)}:${Math.sign(toCol - fromCol)}`] || "•";
+      }
+
+      const queue = [[fromRow, fromCol, null]];
+      const visited = new Set([`${fromRow}:${fromCol}`]);
+      while (queue.length) {
+        const [row, col, firstDirection] = queue.shift();
+        for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nextRow = row + dr;
+          const nextCol = col + dc;
+          const key = `${nextRow}:${nextCol}`;
+          if (!inBounds(nextRow, nextCol) || visited.has(key) || !isRailEdge(row, col, nextRow, nextCol) ||
+              !canMoveTo(nextRow, nextCol, piece)) continue;
+          const direction = firstDirection || arrows[`${dr}:${dc}`];
+          if (nextRow === toRow && nextCol === toCol) return direction;
+          visited.add(key);
+          if (!board[nextRow][nextCol]) queue.push([nextRow, nextCol, direction]);
+        }
+      }
+      return "•";
+    }
+
     function render() {
       boardEl.replaceChildren();
       for (let row = 0; row < ROWS; row++) {
@@ -821,19 +971,23 @@
           const cell = document.createElement("button");
           cell.type = "button";
           cell.className = "cell";
-          const horizontalRail = [1, 5, 7, 11].includes(row);
-          const verticalRail = ((col === 0 || col === 4) && row >= 1 && row <= 11) ||
-            (col === 2 && row >= 5 && row <= 7);
+          const horizontalRail = [1, 5, 6, 10].includes(row);
+          const verticalRail = ((col === 0 || col === 4) && row >= 1 && row <= 10) ||
+            (col === 2 && row >= 5 && row <= 6);
           if (horizontalRail && verticalRail) cell.classList.add("rail-cross");
           else if (horizontalRail) cell.classList.add("rail-horizontal");
           else if (verticalRail) cell.classList.add("rail-vertical");
+          if (row === 5 && MOUNTAIN_EDGES.has(`5:${col}`)) cell.classList.add("mountain-edge");
           cell.setAttribute("role", "gridcell");
-          cell.setAttribute("aria-label", `${row + 1}行${col + 1}列`);
+          cell.setAttribute("aria-label", `${row + 1}行${col + 1}列${cell.classList.contains("mountain-edge") ? "，山界沿线" : ""}`);
           if (isCamp(row, col)) cell.classList.add("camp");
-          if ((row === 0 || row === 12) && (col === 1 || col === 3)) cell.classList.add("home-mark");
+          if ((row === 0 || row === 11) && (col === 1 || col === 3)) cell.classList.add("home-mark");
           if (selected && selected.row === row && selected.col === col) cell.classList.add("selected");
           const move = validMoves.find(item => item.row === row && item.col === col);
-          if (move) cell.classList.add(board[row][col] ? "capture" : "legal");
+          if (move) {
+            cell.classList.add(board[row][col] ? "capture" : "legal");
+            cell.dataset.arrow = moveArrow(selected.row, selected.col, row, col, board[selected.row][selected.col]);
+          }
 
           const piece = board[row][col];
           const deployType = selectedTrayType || (selected ? board[selected.row][selected.col]?.type : null);
@@ -848,7 +1002,7 @@
               token.textContent = "军";
               token.setAttribute("aria-label", "电脑棋子");
             } else {
-              token.textContent = piece.label;
+              token.textContent = piece.name;
               token.setAttribute("aria-label", `${piece.side === "player" ? "我方" : "电脑"}${piece.name}`);
             }
             cell.append(token);
@@ -857,11 +1011,32 @@
           boardEl.append(cell);
         }
       }
+      const roads = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      roads.classList.add("road-overlay");
+      roads.setAttribute("viewBox", `0 0 ${COLS * 100} ${ROWS * 100}`);
+      roads.setAttribute("aria-hidden", "true");
+      CAMP_CELLS.forEach(key => {
+        const [row, col] = key.split(":").map(Number);
+        for (const dr of [-1, 1]) {
+          for (const dc of [-1, 1]) {
+            const nextRow = row + dr;
+            const nextCol = col + dc;
+            if (!inBounds(nextRow, nextCol)) continue;
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            line.setAttribute("x1", String(col * 100 + 50));
+            line.setAttribute("y1", String(row * 100 + 50));
+            line.setAttribute("x2", String(nextCol * 100 + 50));
+            line.setAttribute("y2", String(nextRow * 100 + 50));
+            roads.append(line);
+          }
+        }
+      });
+      boardEl.append(roads);
       const isPlayerTurn = currentTurn === "player";
       turnEl.classList.toggle("ai", !isPlayerTurn);
       turnLabel.textContent = phase === "setup" ? "开局布阵" : gameOver ? "对局结束" : isPlayerTurn ? "你的回合" : "电脑思考中";
       deploymentEl.hidden = phase !== "setup";
-      boardHintEl.textContent = phase === "setup" ? "点选己方阵地上的交叉点布阵" : "点选棋子，再选择相邻位置";
+      boardHintEl.textContent = phase === "setup" ? "点选己方阵地上的棋位布阵" : "选择棋子后，点击箭头标出的可走棋位";
       renderTray();
       godButton.setAttribute("aria-pressed", String(godView));
       godButton.textContent = `上帝视角：${godView ? "开" : "关"}`;
@@ -877,7 +1052,7 @@
       if (piece && piece.side === "player") {
         selected = { row, col };
         validMoves = getMoves(row, col, piece);
-        statusEl.textContent = validMoves.length ? `已选中${piece.name}，选择绿色位置行棋` : `${piece.name}不能移动`;
+        statusEl.textContent = validMoves.length ? `已选中${piece.name}，选择箭头标出的棋位行棋` : `${piece.name}不能移动`;
       } else {
         selected = null;
         validMoves = [];
