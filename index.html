@@ -122,11 +122,13 @@
     .turn.ai .turn-dot { background: #687b72; }
     #status { color: var(--muted); text-align: right; }
     .board-frame {
-      padding: 10px;
-      border: 2px solid #2e3930;
-      border-radius: 13px;
-      background: linear-gradient(145deg, #526d5f, #334d42);
-      box-shadow: inset 0 0 0 1px #ffffff22, 0 8px 18px #192c2540;
+      padding: 12px;
+      border: 2px solid #273c33;
+      border-radius: 15px;
+      background:
+        radial-gradient(ellipse at 50% 0%, #708779, transparent 70%),
+        linear-gradient(145deg, #536d60, #314a3e);
+      box-shadow: inset 0 0 0 1px #ffffff26, 0 10px 24px #192c2540;
     }
     #board {
       position: relative;
@@ -139,27 +141,41 @@
       overflow: visible;
       border: 2px solid #2e2a21;
       border-radius: 4px;
-      background: #eee3c9;
-      box-shadow: 0 2px 6px #1a251e77;
+      background:
+        repeating-linear-gradient(0deg, #665a4620 0 1px, transparent 1px 5px),
+        radial-gradient(ellipse at 50% 45%, #f5ecd7 0%, #eadfc5 76%, #d9c9a7 100%);
+      box-shadow: inset 0 0 0 4px #d2bf98, 0 2px 7px #1a251e77;
       touch-action: manipulation;
       margin: 0 auto;
     }
     .road-overlay {
       position: absolute;
       inset: 0;
-      z-index: 0;
+      z-index: 1;
       width: 100%;
       height: 100%;
       pointer-events: none;
     }
-    .road-overlay line {
-      stroke: #8e7f60;
-      stroke-width: 2.5;
-      opacity: .78;
+    .road-overlay .rail-bed { stroke: #b6a27a; stroke-width: 12; stroke-linecap: round; }
+    .road-overlay .rail-track { stroke: #514638; stroke-width: 2.8; stroke-linecap: round; }
+    .road-overlay .road-diagonal { stroke: #8e7f60; stroke-width: 2.5; opacity: .8; }
+    .road-overlay .river-bank { fill: #779e9b; opacity: .68; }
+    .road-overlay .river-line { fill: none; stroke: #d3e2d4; stroke-width: 2.5; opacity: .95; }
+    .road-overlay .bridge-bed { fill: #c9a25b; stroke: #765c31; stroke-width: 2; }
+    .road-overlay .bridge-deck { stroke: #f0d99c; stroke-width: 3; }
+    .road-overlay .mountain { fill: #756650; stroke: #f1e4c8; stroke-width: 2; }
+    .road-overlay .river-label {
+      fill: #294d4b;
+      stroke: #e4eee0;
+      stroke-width: 4px;
+      paint-order: stroke;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 2px;
     }
     .cell {
       position: relative;
-      z-index: 1;
+      z-index: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -196,14 +212,10 @@
     }
     .cell.mountain-edge::before {
       position: absolute;
-      right: -1px;
-      bottom: -3px;
-      left: -1px;
-      z-index: 1;
-      height: 5px;
-      border-top: 1px solid #72644e;
-      border-bottom: 1px solid #72644e;
-      background: repeating-linear-gradient(110deg, #877354 0 4px, #d6c6a4 4px 8px);
+      inset: 5px;
+      border: 1px solid #7c6d54;
+      border-radius: 7px;
+      background: #cfc09f5c;
       content: "";
       pointer-events: none;
     }
@@ -220,6 +232,60 @@
     .cell.camp:hover::before {
       border-color: #b3883e;
       box-shadow: 0 0 0 3px #d7b76b55;
+    }
+    .terrain-label {
+      position: absolute;
+      z-index: 2;
+      display: block;
+      pointer-events: none;
+      font-size: clamp(7px, 1.2vw, 10px);
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .terrain-label.camp-label {
+      top: 50%;
+      left: 50%;
+      padding: 2px 3px;
+      transform: translate(-50%, -50%);
+      border-radius: 4px;
+      background: #f1e7ceeb;
+      color: #806639;
+      letter-spacing: .08em;
+    }
+    .terrain-label.home-label {
+      bottom: 1px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #755722;
+      text-shadow: 0 1px #f7e9c7;
+      font-size: clamp(6px, 1vw, 9px);
+    }
+    .terrain-label.mountain-label {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #594d3d;
+      text-shadow: 0 1px #f4e8cf;
+      font-size: clamp(8px, 1.15vw, 10px);
+      letter-spacing: .12em;
+    }
+    .cell.home-mark::before {
+      position: absolute;
+      inset: 4px;
+      border: 1.5px solid #b88e44;
+      border-radius: 5px;
+      background:
+        linear-gradient(#b88e44, #b88e44) left top / 8px 2px no-repeat,
+        linear-gradient(#b88e44, #b88e44) left top / 2px 8px no-repeat,
+        linear-gradient(#b88e44, #b88e44) right top / 8px 2px no-repeat,
+        linear-gradient(#b88e44, #b88e44) right top / 2px 8px no-repeat,
+        linear-gradient(#b88e44, #b88e44) left bottom / 8px 2px no-repeat,
+        linear-gradient(#b88e44, #b88e44) left bottom / 2px 8px no-repeat,
+        linear-gradient(#b88e44, #b88e44) right bottom / 8px 2px no-repeat,
+        linear-gradient(#b88e44, #b88e44) right bottom / 2px 8px no-repeat;
+      content: "";
+      pointer-events: none;
     }
     .cell.selected::before {
       position: absolute;
@@ -256,16 +322,11 @@
       color: #a33e36;
     }
     .cell.home-mark::after {
-      position: absolute;
-      z-index: 0;
-      color: #9c8b65;
-      content: "大本营";
-      font-size: clamp(8px, 1.3vw, 11px);
-      pointer-events: none;
+      content: none;
     }
     .piece {
       position: relative;
-      z-index: 2;
+      z-index: 3;
       display: flex;
       width: 84%;
       height: 68%;
@@ -376,6 +437,68 @@
       margin: 10px 4px 1px;
       color: var(--muted);
       font-size: 11px;
+    }
+    .terrain-key {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px 13px;
+      margin: 11px 2px 0;
+      padding: 9px 10px;
+      border: 1px solid #dcd2bd;
+      border-radius: 9px;
+      background: #f8f3e7;
+    }
+    .terrain-key-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #5d5a4e;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .terrain-swatch { position: relative; display: inline-block; width: 23px; height: 14px; }
+    .terrain-swatch.road::before, .terrain-swatch.rail::before, .terrain-swatch.river::before {
+      position: absolute;
+      top: 6px;
+      right: 0;
+      left: 0;
+      height: 2px;
+      background: #998767;
+      content: "";
+    }
+    .terrain-swatch.rail::before {
+      top: 4px;
+      height: 2px;
+      background: #514638;
+      box-shadow: 0 5px #514638;
+    }
+    .terrain-swatch.river::before { top: 3px; height: 8px; border-radius: 5px; background: #789e9b; }
+    .terrain-swatch.mountain::before {
+      position: absolute;
+      top: 1px;
+      left: 5px;
+      width: 12px;
+      height: 12px;
+      transform: rotate(45deg);
+      border: 1px solid #756650;
+      background: #a8997b;
+      content: "";
+    }
+    .terrain-swatch.camp::before {
+      position: absolute;
+      inset: 0 4px;
+      border: 2px solid #a58d5b;
+      border-radius: 50%;
+      content: "";
+    }
+    .terrain-swatch.home::before {
+      position: absolute;
+      inset: 1px 3px;
+      border: 2px solid #b88e44;
+      border-radius: 3px;
+      content: "";
     }
     .side-panel { padding: 18px; }
     .side-panel h2 { margin: 0 0 14px; font-size: 16px; }
@@ -498,6 +621,14 @@
         </div>
         <div class="board-frame">
           <div id="board" role="grid" aria-label="5列12行军棋棋盘"></div>
+        </div>
+        <div class="terrain-key" aria-label="棋盘地形图例">
+          <span class="terrain-key-item"><i class="terrain-swatch road"></i>普通道路</span>
+          <span class="terrain-key-item"><i class="terrain-swatch rail"></i>铁路</span>
+          <span class="terrain-key-item"><i class="terrain-swatch camp"></i>行营</span>
+          <span class="terrain-key-item"><i class="terrain-swatch home"></i>大本营</span>
+          <span class="terrain-key-item"><i class="terrain-swatch mountain"></i>山界·不可越</span>
+          <span class="terrain-key-item"><i class="terrain-swatch river"></i>河界·桥位可通</span>
         </div>
         <div id="deployment" class="deployment">
           <div class="deployment-head">
@@ -982,6 +1113,17 @@
           cell.setAttribute("aria-label", `${row + 1}行${col + 1}列${cell.classList.contains("mountain-edge") ? "，山界沿线" : ""}`);
           if (isCamp(row, col)) cell.classList.add("camp");
           if ((row === 0 || row === 11) && (col === 1 || col === 3)) cell.classList.add("home-mark");
+          if (isCamp(row, col)) {
+            const label = document.createElement("span");
+            label.className = "terrain-label camp-label";
+            label.textContent = "行营";
+            cell.append(label);
+          } else if (cell.classList.contains("home-mark")) {
+            const label = document.createElement("span");
+            label.className = "terrain-label home-label";
+            label.textContent = "大本营";
+            cell.append(label);
+          }
           if (selected && selected.row === row && selected.col === col) cell.classList.add("selected");
           const move = validMoves.find(item => item.row === row && item.col === col);
           if (move) {
@@ -1013,8 +1155,69 @@
       }
       const roads = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       roads.classList.add("road-overlay");
-      roads.setAttribute("viewBox", `0 0 ${COLS * 100} ${ROWS * 100}`);
+      const viewWidth = COLS * 100;
+      const viewHeight = viewWidth / .79;
+      const cellHeight = viewHeight / ROWS;
+      const nodeX = col => col * 100 + 50;
+      const nodeY = row => row * cellHeight + cellHeight / 2;
+      const riverY = cellHeight * 6;
+      roads.setAttribute("viewBox", `0 0 ${viewWidth} ${viewHeight}`);
+      roads.setAttribute("preserveAspectRatio", "none");
       roads.setAttribute("aria-hidden", "true");
+      const addSvg = (name, attributes, className) => {
+        const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+        Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, String(value)));
+        if (className) element.classList.add(className);
+        roads.append(element);
+        return element;
+      };
+
+      for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+          [[0, 1], [1, 0]].forEach(([dr, dc]) => {
+            const nextRow = row + dr;
+            const nextCol = col + dc;
+            if (!isRailEdge(row, col, nextRow, nextCol)) return;
+            const x1 = nodeX(col);
+            const y1 = nodeY(row);
+            const x2 = nodeX(nextCol);
+            const y2 = nodeY(nextRow);
+            addSvg("line", { x1, y1, x2, y2 }, "rail-bed");
+            if (dr === 0) {
+              [-4, 4].forEach(offset => addSvg("line", {
+                x1, y1: y1 + offset, x2, y2: y2 + offset
+              }, "rail-track"));
+            } else {
+              [-4, 4].forEach(offset => addSvg("line", {
+                x1: x1 + offset, y1, x2: x2 + offset, y2
+              }, "rail-track"));
+            }
+          });
+        }
+      }
+
+      addSvg("rect", { x: 2, y: riverY - 6, width: viewWidth - 4, height: 12, rx: 5 }, "river-bank");
+      [-3, 3].forEach(offset => {
+        let path = `M2 ${riverY + offset}`;
+        for (let x = 20; x < viewWidth - 5; x += 18) {
+          path += ` Q${x - 5} ${riverY + offset - (offset < 0 ? 2 : -2)} ${x + 4} ${riverY + offset}`;
+        }
+        addSvg("path", { d: path }, "river-line");
+      });
+      [0, 2, 4].forEach(col => {
+        const x = nodeX(col);
+        addSvg("rect", { x: x - 13, y: riverY - 17, width: 26, height: 34, rx: 4 }, "bridge-bed");
+        [-4, 4].forEach(offset => addSvg("line", {
+          x1: x + offset, y1: riverY - 16, x2: x + offset, y2: riverY + 16
+        }, "bridge-deck"));
+      });
+      [1, 3].forEach(col => {
+        const x = nodeX(col);
+        addSvg("path", { d: `M${x - 17} ${riverY + 10} L${x} ${riverY - 16} L${x + 17} ${riverY + 10} Z` }, "mountain");
+      });
+      addSvg("text", { x: nodeX(2), y: riverY - 19, "text-anchor": "middle" }, "river-label").textContent = "河界";
+
+      const diagonalEdges = new Set();
       CAMP_CELLS.forEach(key => {
         const [row, col] = key.split(":").map(Number);
         for (const dr of [-1, 1]) {
@@ -1022,12 +1225,18 @@
             const nextRow = row + dr;
             const nextCol = col + dc;
             if (!inBounds(nextRow, nextCol)) continue;
-            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            line.setAttribute("x1", String(col * 100 + 50));
-            line.setAttribute("y1", String(row * 100 + 50));
-            line.setAttribute("x2", String(nextCol * 100 + 50));
-            line.setAttribute("y2", String(nextRow * 100 + 50));
-            roads.append(line);
+            if (isMountainCrossing(row, col, nextRow, nextCol)) continue;
+            const start = `${row}:${col}`;
+            const end = `${nextRow}:${nextCol}`;
+            const edgeKey = [start, end].sort().join("|");
+            if (diagonalEdges.has(edgeKey)) continue;
+            diagonalEdges.add(edgeKey);
+            addSvg("line", {
+              x1: nodeX(col),
+              y1: nodeY(row),
+              x2: nodeX(nextCol),
+              y2: nodeY(nextRow)
+            }, "road-diagonal");
           }
         }
       });
