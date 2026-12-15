@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15秒点目标</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, sans-serif;
+      text-align: center;
+      background: #f5f7fb;
+      color: #172033;
+    }
+    main { max-width: 520px; margin: auto; }
+    #stats { font-size: 20px; margin: 16px; }
+    #start {
+      padding: 12px 24px;
+      border: 0;
+      border-radius: 12px;
+      background: #315efb;
+      color: white;
+      font-size: 18px;
+    }
+    #arena {
+      position: relative;
+      height: 420px;
+      margin-top: 20px;
+      overflow: hidden;
+      border: 2px solid #d5dbea;
+      border-radius: 18px;
+      background: white;
+      touch-action: manipulation;
+    }
+    #target {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      border: 0;
+      border-radius: 50%;
+      background: #ff5b67;
+      color: white;
+      font-size: 24px;
+    }
+    #target:disabled { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>15 秒点目标</h1>
+    <p>时间内尽量多点几次红色圆点！</p>
+    <div id="stats">得分：<span id="score">0</span>　时间：<span id="time">15</span> 秒</div>
+    <button id="start">开始游戏</button>
+    <div id="arena"><button id="target" disabled>点我</button></div>
+    <p id="message"></p>
+  </main>
+
+  <script>
+    const arena = document.querySelector("#arena");
+    const target = document.querySelector("#target");
+    const start = document.querySelector("#start");
+    const scoreText = document.querySelector("#score");
+    const timeText = document.querySelector("#time");
+    const message = document.querySelector("#message");
+
+    let score = 0;
+    let seconds = 15;
+    let timer;
+
+    function moveTarget() {
+      const maxX = arena.clientWidth - target.offsetWidth;
+      const maxY = arena.clientHeight - target.offsetHeight;
+      target.style.left = Math.random() * maxX + "px";
+      target.style.top = Math.random() * maxY + "px";
+    }
+
+    start.addEventListener("click", () => {
+      clearInterval(timer);
+      score = 0;
+      seconds = 15;
+      scoreText.textContent = score;
+      timeText.textContent = seconds;
+      message.textContent = "";
+      target.disabled = false;
+      start.disabled = true;
+      moveTarget();
+
+      timer = setInterval(() => {
+        seconds--;
+        timeText.textContent = seconds;
+
+        if (seconds <= 0) {
+          clearInterval(timer);
+          target.disabled = true;
+          start.disabled = false;
+          message.textContent = `时间到！你的得分是 ${score}。`;
+        }
+      }, 1000);
+    });
+
+    target.addEventListener("click", () => {
+      score++;
+      scoreText.textContent = score;
+      moveTarget();
+    });
+  </script>
+</body>
+</html>
